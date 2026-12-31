@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>한자급수 게임</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="theme-color" content="#f6efdd">
+<meta name="apple-mobile-web-app-title" content="한자급수">
+<style>
+  :root{
+    --paper:#fbf6ea; --paper2:#fffdf7; --ink:#2a2a38;
+    --brand:#e07a3e;        /* 이지노트 포인트 (주황) */
+    --brand-d:#c25f27;
+    --seal:#d43b3b; --gold:#e0a021; --navy:#26344f; --line:#e7dcc0; --ok:#2f9e52;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;}
+  body{font-family:"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+    background:radial-gradient(circle at 15% 0%, #fff4e2 0%, transparent 45%),
+      radial-gradient(circle at 92% 100%, #f2ebd6 0%, transparent 50%), #f6efdd;
+    color:var(--ink);min-height:100vh;-webkit-user-select:none;user-select:none;overflow-x:hidden;}
+  .wrap{max-width:520px;margin:0 auto;padding:14px 16px 30px;min-height:100vh;display:flex;flex-direction:column;}
+
+  /* 브랜드 바 */
+  .brandbar{display:flex;align-items:center;justify-content:center;gap:8px;padding:6px 0 12px;}
+  .brandbar .logo{display:flex;align-items:center;gap:7px;}
+  .brandbar .mark{width:30px;height:30px;border-radius:9px;background:var(--brand);color:#fff;font-weight:900;
+    display:flex;align-items:center;justify-content:center;font-size:17px;box-shadow:0 2px 0 var(--brand-d);}
+  .brandbar .bname{font-weight:900;font-size:18px;color:var(--navy);letter-spacing:-.5px;}
+  .brandbar .bname small{font-weight:800;font-size:11px;color:var(--brand);letter-spacing:2px;display:block;margin-top:-2px;}
+
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;}
+  .back{border:none;background:#fff;color:var(--ink);font-size:20px;font-weight:800;width:44px;height:44px;
+    border-radius:13px;box-shadow:0 3px 0 var(--line);cursor:pointer;}
+  .back:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line);}
+  .title-mini{font-weight:900;font-size:16px;color:var(--navy);}
+  .rgt{display:flex;align-items:center;gap:7px;}
+  .snd{border:none;background:#fff;font-size:20px;width:44px;height:44px;border-radius:13px;box-shadow:0 3px 0 var(--line);cursor:pointer;}
+  .snd.off{opacity:.55;}
+  .snd:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line);}
+  .score{display:flex;align-items:center;gap:5px;background:#fff;padding:7px 14px;border-radius:999px;
+    font-weight:900;font-size:17px;box-shadow:0 3px 0 var(--line);}
+
+  .screen{flex:1;display:flex;flex-direction:column;animation:pop .3s ease;}
+  @keyframes pop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+  /* 홈: 급수 선택 */
+  .hero{text-align:center;margin:6px 0 6px;}
+  .tiger{font-size:58px;animation:bob 2.4s ease-in-out infinite;}
+  @keyframes bob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-8px) rotate(2deg)}}
+  .hero h1{font-size:30px;font-weight:900;color:var(--navy);margin:4px 0 2px;letter-spacing:-1px;}
+  .hero p{font-size:15px;font-weight:700;color:#8a7f63;margin:0;}
+  .pick-label{font-size:15px;font-weight:900;color:var(--navy);margin:16px 4px 12px;text-align:center;}
+
+  .lvl-card{border:none;border-radius:22px;padding:20px;margin-bottom:13px;cursor:pointer;text-align:left;width:100%;
+    color:#fff;box-shadow:0 6px 0 rgba(0,0,0,.14);display:flex;align-items:center;gap:15px;transition:transform .08s;}
+  .lvl-card:active{transform:translateY(3px);box-shadow:0 3px 0 rgba(0,0,0,.14);}
+  .lvl-card .lv{font-size:34px;font-weight:900;flex-shrink:0;width:58px;height:58px;border-radius:16px;
+    background:#ffffff30;display:flex;align-items:center;justify-content:center;}
+  .lvl-card .l1{font-size:21px;font-weight:900;}
+  .lvl-card .l2{font-size:13px;font-weight:700;opacity:.93;margin-top:2px;}
+  .lv8{background:linear-gradient(135deg,#4fb06b,#2f9e52);}
+  .lv7{background:linear-gradient(135deg,#3d8fc4,#2b6aa0);}
+  .lv6{background:linear-gradient(135deg,#9d6fd0,#7a4ab8);}
+
+  /* 모드 선택 */
+  .section-label{font-size:16px;font-weight:900;color:var(--navy);margin:8px 4px 14px;text-align:center;}
+  .lvl-tag{display:inline-block;background:var(--brand);color:#fff;font-weight:900;font-size:13px;padding:3px 12px;
+    border-radius:999px;margin:0 auto 4px;}
+  .menu-card{border:none;border-radius:22px;padding:20px;margin-bottom:13px;cursor:pointer;text-align:left;width:100%;
+    color:#fff;box-shadow:0 6px 0 rgba(0,0,0,.14);display:flex;align-items:center;gap:14px;transition:transform .08s;}
+  .menu-card:active{transform:translateY(3px);box-shadow:0 3px 0 rgba(0,0,0,.14);}
+  .menu-card .ico{font-size:36px;flex-shrink:0;}
+  .menu-card .l1{font-size:21px;font-weight:900;}
+  .menu-card .l2{font-size:13px;font-weight:700;opacity:.93;margin-top:2px;}
+  .cA{background:linear-gradient(135deg,#e8574a,#c53030);}
+  .cB{background:linear-gradient(135deg,#e79b2e,#c9781a);}
+  .cC{background:linear-gradient(135deg,#2bb3a3,#1f8f82);}
+
+  .type-btn{border:none;border-radius:16px;padding:16px 15px;margin-bottom:10px;width:100%;cursor:pointer;
+    background:var(--paper2);box-shadow:0 4px 0 var(--line);display:flex;align-items:center;gap:12px;text-align:left;transition:transform .07s;}
+  .type-btn:active{transform:translateY(2px);box-shadow:0 2px 0 var(--line);}
+  .type-btn .n{background:var(--navy);color:#fff;font-weight:900;font-size:15px;width:32px;height:32px;border-radius:9px;
+    display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+  .type-btn .tt{font-size:16px;font-weight:900;color:var(--ink);}
+  .type-btn .td{font-size:12px;font-weight:700;color:#9a8f72;margin-top:1px;}
+
+  /* 진행 */
+  .qhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px;}
+  .qno{font-size:14px;font-weight:900;color:var(--seal);}
+  .qtype{font-size:12px;font-weight:800;color:#fff;background:var(--navy);padding:4px 11px;border-radius:999px;}
+  .progress{height:11px;background:#fff;border-radius:999px;overflow:hidden;margin-bottom:14px;box-shadow:inset 0 2px 3px rgba(0,0,0,.06);}
+  .progress .fill{height:100%;background:linear-gradient(90deg,var(--gold),var(--seal));transition:width .35s;}
+
+  .qcard{background:var(--paper2);border-radius:20px;padding:22px 16px;text-align:center;position:relative;
+    box-shadow:0 6px 0 #e7dcc0,0 8px 20px rgba(0,0,0,.08);border:2px solid #fff;margin-bottom:4px;overflow:hidden;}
+  .qcard .askline{font-size:14px;font-weight:900;color:#9a8f6a;margin-bottom:8px;}
+  .disp-hanja{font-family:"Nanum Myeongjo","Batang",serif;font-size:108px;line-height:1;font-weight:800;color:#222;text-shadow:2px 3px 0 #ece0c2;}
+  .disp-word{font-family:"Nanum Myeongjo","Batang",serif;font-size:76px;line-height:1;font-weight:800;color:#222;letter-spacing:8px;text-shadow:2px 3px 0 #ece0c2;}
+  .disp-emoji{font-size:88px;line-height:1.1;}
+  .disp-text{font-size:38px;font-weight:900;color:var(--navy);padding:12px 0;}
+  .disp-sentence{font-size:20px;font-weight:800;color:var(--ink);line-height:1.7;padding:6px 4px;}
+  .disp-sentence .u{font-family:"Nanum Myeongjo","Batang",serif;font-size:28px;font-weight:900;color:var(--seal);border-bottom:3px solid var(--seal);padding:0 2px;}
+
+  .seal-stamp{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) scale(2.4) rotate(-18deg);
+    width:108px;height:108px;border-radius:50%;border:5px solid var(--seal);color:var(--seal);
+    display:flex;align-items:center;justify-content:center;font-size:27px;font-weight:900;font-family:"Nanum Myeongjo",serif;
+    opacity:0;pointer-events:none;letter-spacing:2px;background:rgba(255,255,255,.35);line-height:1.1;}
+  .seal-stamp.hit{animation:stamp .5s ease forwards;}
+  @keyframes stamp{0%{opacity:0;transform:translate(-50%,-50%) scale(2.4) rotate(-18deg);}
+    60%{opacity:1;transform:translate(-50%,-50%) scale(.9) rotate(-12deg);}
+    75%{transform:translate(-50%,-50%) scale(1.05) rotate(-12deg);}
+    100%{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(-12deg);}}
+  .shake{animation:shk .3s;}
+  @keyframes shk{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+
+  .ask{text-align:center;font-size:16px;font-weight:900;color:var(--navy);margin:14px 0 11px;}
+  .options{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  .options.single{grid-template-columns:1fr;}
+  .opt{border:none;border-radius:15px;padding:16px 8px;font-weight:900;cursor:pointer;background:#fff;color:var(--ink);
+    box-shadow:0 4px 0 #e0d5ba;transition:transform .06s;min-height:60px;display:flex;align-items:center;justify-content:center;gap:8px;}
+  .opt .num{background:#f0e7d0;color:#8a7c58;width:24px;height:24px;border-radius:7px;font-size:14px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+  .opt .val{font-size:20px;}
+  .opt.hanja .val{font-family:"Nanum Myeongjo","Batang",serif;font-size:32px;}
+  .opt:active{transform:translateY(3px);box-shadow:0 1px 0 #e0d5ba;}
+  .opt.correct{background:linear-gradient(135deg,#4cc06a,#2f9e52);color:#fff;box-shadow:0 4px 0 #237a3e;}
+  .opt.correct .num{background:#ffffff44;color:#fff;}
+  .opt.wrong{background:linear-gradient(135deg,#f07a7a,#df4545);color:#fff;box-shadow:0 4px 0 #b32d2d;}
+  .opt.wrong .num{background:#ffffff44;color:#fff;}
+  .opt.dim{opacity:.4;}
+
+  .feedback{text-align:center;margin:12px 0 10px;}
+  .feedback:empty{margin:0;}
+  .feedback .bar{height:6px;background:#fff;border-radius:999px;overflow:hidden;margin:9px auto 0;max-width:200px;}
+  .feedback .bar i{display:block;height:100%;width:0;background:var(--ok);animation:autoNext 1.8s linear forwards;}
+  @keyframes autoNext{to{width:100%}}
+  .feedback .msg{font-size:21px;font-weight:900;}
+  .feedback .msg.ok{color:var(--ok);}
+  .feedback .msg.no{color:var(--seal);}
+  .feedback .exp{font-size:15px;font-weight:800;color:#6a6152;margin-top:5px;line-height:1.5;}
+  .feedback .exp b{color:var(--navy);}
+  .next-btn{margin-top:12px;border:none;border-radius:15px;padding:16px;width:100%;font-size:19px;font-weight:900;color:#fff;
+    background:linear-gradient(135deg,#e79b2e,#c9781a);box-shadow:0 4px 0 #a05f12;cursor:pointer;}
+  .next-btn:active{transform:translateY(3px);box-shadow:0 1px 0 #a05f12;}
+
+  .result{padding-top:8px;}
+  .cert{background:var(--paper2);border:3px double var(--gold);border-radius:16px;padding:24px 18px;text-align:center;position:relative;box-shadow:0 8px 24px rgba(0,0,0,.1);overflow:hidden;}
+  .cert .crown{font-size:52px;}
+  .cert .ct{font-size:14px;font-weight:900;color:var(--gold);letter-spacing:3px;margin-top:2px;}
+  .cert .big{font-size:28px;font-weight:900;color:var(--navy);margin:6px 0;}
+  .cert .stars-line{font-size:32px;margin:4px 0;}
+  .cert .detail{font-size:17px;font-weight:800;color:#6a6152;margin-top:6px;}
+  .cert .passseal{position:absolute;right:14px;bottom:14px;width:88px;height:88px;border-radius:50%;border:5px solid var(--seal);color:var(--seal);
+    display:flex;align-items:center;justify-content:center;font-family:"Nanum Myeongjo",serif;font-size:30px;font-weight:900;transform:rotate(-14deg) scale(0);letter-spacing:2px;background:rgba(255,255,255,.3);line-height:1.05;}
+  .cert .passseal.show{animation:stamp2 .6s .3s ease forwards;}
+  @keyframes stamp2{0%{transform:rotate(-14deg) scale(2.2);opacity:0}60%{transform:rotate(-14deg) scale(.92);opacity:1}100%{transform:rotate(-14deg) scale(1);opacity:1}}
+  .result .again{border:none;border-radius:16px;padding:17px;width:100%;font-size:19px;font-weight:900;color:#fff;background:linear-gradient(135deg,#4cc06a,#2f9e52);box-shadow:0 4px 0 #237a3e;cursor:pointer;margin:16px 0 10px;}
+  .result .home-b{border:none;border-radius:16px;padding:17px;width:100%;font-size:19px;font-weight:900;color:var(--ink);background:#fff;box-shadow:0 4px 0 var(--line);cursor:pointer;}
+  .result .again:active,.result .home-b:active{transform:translateY(3px);}
+
+  .foot{text-align:center;font-size:12px;font-weight:800;color:#b5a983;padding:16px 0 4px;letter-spacing:.5px;}
+  .foot b{color:var(--brand);}
+  .confetti{position:fixed;top:-20px;font-size:22px;pointer-events:none;z-index:99;animation:fall linear forwards;}
+  @keyframes fall{to{transform:translateY(105vh) rotate(360deg);opacity:.9}}
+  .hidden{display:none !important;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="brandbar">
+    <div class="logo"><div class="mark">이</div>
+      <div class="bname">이지노트 한자<small>EASYNOTE</small></div></div>
+  </div>
+
+  <div class="topbar">
+    <button class="back" id="backBtn" onclick="goBack()">←</button>
+    <div class="title-mini" id="titleMini">급수 고르기</div>
+    <div class="rgt"><button class="snd" id="sndBtn" onclick="toggleSound()" aria-label="읽어주기 켜고 끄기">🔊</button>
+    <div class="score" id="scoreBox">⭐ <span id="scoreNum">0</span></div></div>
+  </div>
+
+  <!-- 홈: 급수 -->
+  <div class="screen" id="homeScreen">
+    <div class="hero">
+      <div class="tiger">🐯</div>
+      <h1>한자 급수 도전!</h1>
+      <p>기출 유형으로 연습해요</p>
+    </div>
+    <div class="pick-label">몇 급에 도전할까요?</div>
+    <button class="lvl-card lv8" onclick="pickLevel('8급')"><div class="lv">8급</div><div><div class="l1">8급 · 첫걸음</div><div class="l2">가장 쉬운 30자 · 숫자·가족·방향</div></div></button>
+    <button class="lvl-card lv7" onclick="pickLevel('7급')"><div class="lv">7급</div><div><div class="l1">7급 · 한 걸음 더</div><div class="l2">8급 + 새 한자 20자 (총 50자)</div></div></button>
+    <button class="lvl-card lv6" onclick="pickLevel('6급')"><div class="lv">6급</div><div><div class="l1">6급 · 도전!</div><div class="l2">7급 + 새 한자 20자 (총 70자)</div></div></button>
+  </div>
+
+  <!-- 모드 -->
+  <div class="screen hidden" id="modeScreen">
+    <div style="text-align:center"><span class="lvl-tag" id="modeLvlTag">8급</span></div>
+    <div class="section-label">무엇을 할까요?</div>
+    <button class="menu-card cC" onclick="startLearn()"><span class="ico">📖</span><span><span class="l1">한자 배우기</span><br><span class="l2">카드를 넘기며 뜻·음을 익혀요</span></span></button>
+    <button class="menu-card cB" onclick="openTypes()"><span class="ico">📚</span><span><span class="l1">유형별 연습</span><br><span class="l2">문제 종류를 골라서 연습</span></span></button>
+    <button class="menu-card cA" onclick="startMock()"><span class="ico">🏆</span><span><span class="l1">모의고사 도전</span><br><span class="l2">진짜 시험처럼 20문제 · 합격 도장 받기</span></span></button>
+  </div>
+
+  <!-- 배우기: 플래시카드 -->
+  <div class="screen hidden" id="learnScreen">
+    <div class="qhead"><div class="qno" id="learnNo">1 / 30</div><div class="qtype">배우기</div></div>
+    <div class="progress"><div class="fill" id="learnFill" style="width:0%"></div></div>
+    <div class="qcard" id="learnCard" onclick="learnFlip()" style="cursor:pointer">
+      <div class="askline" id="learnAsk">한자를 눌러 뜻·음을 확인해요</div>
+      <div class="disp-hanja" id="learnChar">火</div>
+      <div id="learnInfo" style="margin-top:8px;font-size:28px;font-weight:900;color:var(--brand);min-height:36px"></div>
+    </div>
+    <div class="ask" id="learnHint">👆 카드를 눌러보세요</div>
+    <button class="next-btn" id="learnNextBtn" onclick="learnNext()" style="background:linear-gradient(135deg,#2bb3a3,#1f8f82);box-shadow:0 4px 0 #167268">다음 한자 →</button>
+  </div>
+
+  <!-- 유형 -->
+  <div class="screen hidden" id="typeScreen">
+    <div style="text-align:center"><span class="lvl-tag" id="typeLvlTag">8급</span></div>
+    <div class="section-label">어떤 문제를 연습할까요?</div>
+    <button class="type-btn" onclick="startType('pic')"><span class="n">1</span><span><span class="tt">그림 보고 한자 찾기</span><span class="td">🌙 → 月</span></span></button>
+    <button class="type-btn" onclick="startType('char2hun')"><span class="n">2</span><span><span class="tt">한자의 뜻과 음 찾기</span><span class="td">火 → 불 화</span></span></button>
+    <button class="type-btn" onclick="startType('hun2char')"><span class="n">3</span><span><span class="tt">뜻·음으로 한자 찾기</span><span class="td">불 화 → 火</span></span></button>
+    <button class="type-btn" onclick="startType('word2read')"><span class="n">4</span><span><span class="tt">한자 낱말 읽기</span><span class="td">兄弟 → 형제</span></span></button>
+    <button class="type-btn" onclick="startType('read2word')"><span class="n">5</span><span><span class="tt">낱말을 한자로 쓰기</span><span class="td">형제 → 兄弟</span></span></button>
+    <button class="type-btn" onclick="startType('sentence')"><span class="n">6</span><span><span class="tt">문장 속 한자 읽기</span><span class="td">"우리 兄弟는…" → 형제</span></span></button>
+  </div>
+
+  <!-- 게임 -->
+  <div class="screen hidden" id="gameScreen">
+    <div class="qhead"><div class="qno" id="qNo">문제 1</div><div class="qtype" id="qTypeTag">유형</div></div>
+    <div class="progress"><div class="fill" id="progFill" style="width:0%"></div></div>
+    <div class="qcard">
+      <div class="askline" id="askLine">문제</div>
+      <div id="dispArea"></div>
+      <div class="seal-stamp" id="sealStamp">참<br>잘함</div>
+    </div>
+    <div class="feedback" id="feedback"></div>
+    <div class="ask" id="askText">알맞은 답을 골라요</div>
+    <div class="options" id="optionsBox"></div>
+  </div>
+
+  <!-- 결과 -->
+  <div class="screen hidden" id="resultScreen">
+    <div class="result">
+      <div class="cert">
+        <div class="crown" id="crown">👑</div>
+        <div class="ct" id="certLvl">이지노트 · 8급</div>
+        <div class="big" id="resultTitle">합격!</div>
+        <div class="stars-line" id="resultStars">⭐⭐⭐</div>
+        <div class="detail" id="resultDetail">20문제 중 18개 정답!</div>
+        <div class="passseal" id="passSeal">合<br>格</div>
+      </div>
+      <button class="again" onclick="replay()">🔁 다시 도전!</button>
+      <button class="home-b" onclick="goHome()">🏠 급수 다시 고르기</button>
+    </div>
+  </div>
+
+  <div class="foot">ⓒ <b>이지노트</b> · EASYNOTE</div>
+</div>
+
+<script>
+/* ===== 급수별 신출 한자 (대한검정회 기준 · 누적) ===== */
+const NEW_CHARS = {
+  "8급":[
+    {c:"一",hun:"한",eum:"일",emoji:"1️⃣"},{c:"二",hun:"두",eum:"이",emoji:"2️⃣"},{c:"三",hun:"석",eum:"삼",emoji:"3️⃣"},
+    {c:"四",hun:"넉",eum:"사",emoji:"4️⃣"},{c:"五",hun:"다섯",eum:"오",emoji:"5️⃣"},{c:"六",hun:"여섯",eum:"륙",emoji:"6️⃣"},
+    {c:"七",hun:"일곱",eum:"칠",emoji:"7️⃣"},{c:"八",hun:"여덟",eum:"팔",emoji:"8️⃣"},{c:"九",hun:"아홉",eum:"구",emoji:"9️⃣"},
+    {c:"十",hun:"열",eum:"십",emoji:"🔟"},{c:"日",hun:"날",eum:"일",emoji:"☀️"},{c:"月",hun:"달",eum:"월",emoji:"🌙"},
+    {c:"火",hun:"불",eum:"화",emoji:"🔥"},{c:"水",hun:"물",eum:"수",emoji:"💧"},{c:"木",hun:"나무",eum:"목",emoji:"🌳"},
+    {c:"金",hun:"쇠",eum:"금"},{c:"土",hun:"흙",eum:"토"},{c:"東",hun:"동녘",eum:"동"},{c:"西",hun:"서녘",eum:"서"},
+    {c:"南",hun:"남녘",eum:"남"},{c:"北",hun:"북녘",eum:"북"},{c:"人",hun:"사람",eum:"인",emoji:"🧑"},
+    {c:"男",hun:"사내",eum:"남",emoji:"👨"},{c:"女",hun:"여자",eum:"녀",emoji:"👩"},{c:"子",hun:"아들",eum:"자",emoji:"👶"},
+    {c:"父",hun:"아버지",eum:"부"},{c:"母",hun:"어머니",eum:"모"},{c:"兄",hun:"맏",eum:"형"},{c:"弟",hun:"아우",eum:"제"},
+    {c:"門",hun:"문",eum:"문",emoji:"🚪"}
+  ],
+  "7급":[
+    {c:"江",hun:"강",eum:"강"},{c:"口",hun:"입",eum:"구",emoji:"👄"},{c:"內",hun:"안",eum:"내"},{c:"年",hun:"해",eum:"년"},
+    {c:"大",hun:"큰",eum:"대"},{c:"目",hun:"눈",eum:"목",emoji:"👁️"},{c:"白",hun:"흰",eum:"백",emoji:"⬜"},
+    {c:"山",hun:"메",eum:"산",emoji:"⛰️"},{c:"上",hun:"위",eum:"상",emoji:"⬆️"},{c:"小",hun:"작을",eum:"소"},
+    {c:"手",hun:"손",eum:"수",emoji:"✋"},{c:"外",hun:"바깥",eum:"외"},{c:"右",hun:"오른",eum:"우",emoji:"👉"},
+    {c:"入",hun:"들",eum:"입"},{c:"足",hun:"발",eum:"족",emoji:"🦶"},{c:"左",hun:"왼",eum:"좌",emoji:"👈"},
+    {c:"中",hun:"가운데",eum:"중"},{c:"靑",hun:"푸를",eum:"청"},{c:"出",hun:"날",eum:"출"},{c:"下",hun:"아래",eum:"하",emoji:"⬇️"}
+  ],
+  "6급":[
+    {c:"犬",hun:"개",eum:"견",emoji:"🐕"},{c:"己",hun:"몸",eum:"기"},{c:"林",hun:"수풀",eum:"림",emoji:"🌲"},
+    {c:"馬",hun:"말",eum:"마",emoji:"🐎"},{c:"名",hun:"이름",eum:"명"},{c:"百",hun:"일백",eum:"백"},
+    {c:"生",hun:"날",eum:"생"},{c:"石",hun:"돌",eum:"석",emoji:"🪨"},{c:"先",hun:"먼저",eum:"선"},{c:"姓",hun:"성씨",eum:"성"},
+    {c:"心",hun:"마음",eum:"심",emoji:"❤️"},{c:"羊",hun:"양",eum:"양",emoji:"🐑"},{c:"魚",hun:"물고기",eum:"어",emoji:"🐟"},
+    {c:"玉",hun:"구슬",eum:"옥",emoji:"💎"},{c:"牛",hun:"소",eum:"우",emoji:"🐄"},{c:"耳",hun:"귀",eum:"이",emoji:"👂"},
+    {c:"地",hun:"땅",eum:"지"},{c:"川",hun:"내",eum:"천",emoji:"🌊"},{c:"千",hun:"일천",eum:"천"},{c:"天",hun:"하늘",eum:"천"}
+  ]
+};
+
+/* ===== 급수별 신출 낱말 ===== */
+const NEW_WORDS = {
+  "8급":[
+    {w:"兄弟",read:"형제",mean:"형과 아우",sentence:"우리 [兄弟]는 사이가 좋아요."},
+    {w:"父母",read:"부모",mean:"아버지와 어머니",sentence:"[父母]님 말씀을 잘 들어요."},
+    {w:"男女",read:"남녀",mean:"남자와 여자",sentence:"[男女] 모두 사이좋게 놀아요."},
+    {w:"東西",read:"동서",mean:"동쪽과 서쪽"},{w:"南北",read:"남북",mean:"남쪽과 북쪽"},
+    {w:"女人",read:"여인",mean:"여자"},{w:"母女",read:"모녀",mean:"엄마와 딸"},
+    {w:"父子",read:"부자",mean:"아버지와 아들"},{w:"子女",read:"자녀",mean:"아들과 딸"},
+    {w:"東門",read:"동문",mean:"동쪽 문",sentence:"학교 [東門]에서 만나요."},
+    {w:"三月",read:"삼월",mean:"셋째 달",sentence:"[三月]에 학교에 가요."},
+    {w:"五月",read:"오월",mean:"다섯째 달",sentence:"[五月]에 소풍을 가요."},
+    {w:"七月",read:"칠월",mean:"일곱째 달"},{w:"十月",read:"시월",mean:"열째 달(시월로 읽어요)"},
+    {w:"六月",read:"유월",mean:"여섯째 달(유월로 읽어요)"},{w:"四十",read:"사십",mean:"숫자 40"},
+    {w:"日月",read:"일월",mean:"해와 달"}
+  ],
+  "7급":[
+    {w:"大小",read:"대소",mean:"크고 작음"},{w:"上下",read:"상하",mean:"위와 아래"},
+    {w:"手足",read:"수족",mean:"손과 발",sentence:"[手足]이 꽁꽁 얼었어요."},
+    {w:"入口",read:"입구",mean:"들어가는 곳",sentence:"놀이터 [入口]에서 기다려요."},
+    {w:"出入",read:"출입",mean:"나가고 들어옴"},{w:"左右",read:"좌우",mean:"왼쪽과 오른쪽"},
+    {w:"內外",read:"내외",mean:"안과 밖"},{w:"大門",read:"대문",mean:"큰 문",sentence:"[大門]을 활짝 열었어요."},
+    {w:"靑山",read:"청산",mean:"푸른 산"},{w:"白人",read:"백인",mean:"살빛이 흰 사람"},
+    {w:"山中",read:"산중",mean:"산 속"}
+  ],
+  "6급":[
+    {w:"先生",read:"선생",mean:"가르치는 사람",sentence:"[先生]님께 인사했어요."},
+    {w:"山川",read:"산천",mean:"산과 냇물"},{w:"天地",read:"천지",mean:"하늘과 땅",sentence:"온 [天地]가 하얘요."},
+    {w:"生日",read:"생일",mean:"태어난 날",sentence:"오늘은 내 [生日]이에요."},
+    {w:"名山",read:"명산",mean:"이름난 산"},{w:"百姓",read:"백성",mean:"일반 국민"},
+    {w:"天下",read:"천하",mean:"온 세상"},{w:"名門",read:"명문",mean:"이름난 집안"},
+    {w:"石山",read:"석산",mean:"돌이 많은 산"},{w:"江山",read:"강산",mean:"강과 산, 자연"}
+  ]
+};
+
+const LEVEL_ORDER=["8급","7급","6급"];
+function poolChars(lv){const i=LEVEL_ORDER.indexOf(lv);return LEVEL_ORDER.slice(0,i+1).flatMap(l=>NEW_CHARS[l]);}
+function poolWords(lv){const i=LEVEL_ORDER.indexOf(lv);return LEVEL_ORDER.slice(0,i+1).flatMap(l=>NEW_WORDS[l]);}
+
+/* ===== 유틸 ===== */
+const el=id=>document.getElementById(id);
+const shuffle=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(p=>p[1]);
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const sample=(a,n)=>shuffle(a).slice(0,n);
+const NUM=["①","②","③","④"];
+const TYPE_LABEL={pic:"그림",char2hun:"뜻·음",hun2char:"한자찾기",word2read:"낱말읽기",read2word:"한자쓰기",sentence:"문장"};
+const ASK_LINE={pic:"그림에 알맞은 한자는?",char2hun:"이 한자의 뜻과 음은?",hun2char:"이 뜻과 음의 한자는?",word2read:"이 낱말을 바르게 읽으면?",read2word:"이 낱말을 한자로 쓰면?",sentence:"밑줄 친 한자를 읽으면?"};
+
+let stars=0,queue=[],idx=0,correctCnt=0,curMode="mock",curLevel="8급",history=["home"];
+
+/* ===== 문제 생성 ===== */
+function genQuestion(type,CH,WD){
+  if(type==="pic"){
+    const q=pick(CH.filter(x=>x.emoji));
+    const opts=shuffle([q.c,...sample(CH.filter(x=>x.c!==q.c),3).map(x=>x.c)]);
+    return {type,disp:{kind:"emoji",v:q.emoji},optKind:"hanja",options:opts,answer:q.c,exp:`${q.emoji} 은 <b>${q.c} (${q.hun} ${q.eum})</b> 예요`,key:q.c};
+  }
+  if(type==="char2hun"){
+    const q=pick(CH);const cor=q.hun+" "+q.eum;
+    const opts=shuffle([cor,...sample(CH.filter(x=>x.c!==q.c),3).map(x=>x.hun+" "+x.eum)]);
+    return {type,disp:{kind:"hanja",v:q.c},optKind:"text",options:opts,answer:cor,exp:`<b>${q.c}</b> 는 <b>${cor}</b> 예요`,key:q.c};
+  }
+  if(type==="hun2char"){
+    const q=pick(CH);
+    const opts=shuffle([q.c,...sample(CH.filter(x=>x.c!==q.c),3).map(x=>x.c)]);
+    return {type,disp:{kind:"text",v:q.hun+" "+q.eum},optKind:"hanja",options:opts,answer:q.c,exp:`<b>${q.hun} ${q.eum}</b> 는 <b>${q.c}</b> 예요`,key:q.c};
+  }
+  if(type==="word2read"){
+    const q=pick(WD);
+    const opts=shuffle([q.read,...sample(WD.filter(x=>x.read!==q.read),3).map(x=>x.read)]);
+    return {type,disp:{kind:"word",v:q.w},optKind:"text",options:opts,answer:q.read,exp:`<b>${q.w}</b> = <b>${q.read}</b> · ${q.mean}`,key:q.w};
+  }
+  if(type==="read2word"){
+    const q=pick(WD);
+    const opts=shuffle([q.w,...sample(WD.filter(x=>x.w!==q.w),3).map(x=>x.w)]);
+    return {type,disp:{kind:"text",v:q.read},optKind:"hanja",options:opts,answer:q.w,exp:`<b>${q.read}</b> = <b>${q.w}</b> · ${q.mean}`,key:q.w};
+  }
+  if(type==="sentence"){
+    const sPool=WD.filter(x=>x.sentence);const q=pick(sPool);
+    const opts=shuffle([q.read,...sample(WD.filter(x=>x.read!==q.read),3).map(x=>x.read)]);
+    return {type,disp:{kind:"sentence",v:q.sentence,word:q.w},optKind:"text",options:opts,answer:q.read,exp:`<b>${q.w}</b> = <b>${q.read}</b> · ${q.mean}`,key:q.w};
+  }
+}
+function buildRound(spec){
+  const CH=poolChars(curLevel),WD=poolWords(curLevel);
+  const used=new Set(),out=[];
+  for(const t of spec){let q,k,tr=0;do{q=genQuestion(t,CH,WD);k=t+"|"+q.key;tr++;}while(used.has(k)&&tr<30);used.add(k);out.push(q);}
+  return out;
+}
+
+/* ===== 화면 ===== */
+function show(s){["homeScreen","modeScreen","learnScreen","typeScreen","gameScreen","resultScreen"].forEach(x=>el(x).classList.add("hidden"));el(s).classList.remove("hidden");}
+function updateScore(){el("scoreNum").textContent=stars;}
+function goHome(){stopAuto();history=["home"];el("titleMini").textContent="급수 고르기";show("homeScreen");}
+function pickLevel(lv){curLevel=lv;history.push("mode");el("modeLvlTag").textContent=lv;el("titleMini").textContent=lv+" 도전";show("modeScreen");}
+function openTypes(){history.push("type");el("typeLvlTag").textContent=curLevel;el("titleMini").textContent=curLevel+" 유형 연습";show("typeScreen");}
+function goBack(){stopAuto();history.pop();const p=history[history.length-1]||"home";
+  if(p==="mode"){el("titleMini").textContent=curLevel+" 도전";show("modeScreen");}
+  else if(p==="type"){el("titleMini").textContent=curLevel+" 유형 연습";show("typeScreen");}
+  else goHome();}
+
+/* ===== 배우기(플래시카드) ===== */
+let learnQueue=[],learnIdx=0,learnFlipped=false;
+function startLearn(){curMode="learn";history.push("learn");learnQueue=shuffle(poolChars(curLevel));learnIdx=0;el("titleMini").textContent=curLevel+" 배우기";show("learnScreen");renderLearn();}
+function renderLearn(){
+  learnFlipped=false;const q=learnQueue[learnIdx];
+  el("learnNo").textContent=`${learnIdx+1} / ${learnQueue.length}`;
+  el("learnFill").style.width=(learnIdx/learnQueue.length*100)+"%";
+  el("learnAsk").textContent="한자를 눌러 뜻·음을 확인해요";
+  el("learnChar").textContent=q.c;el("learnChar").style.fontSize="";
+  el("learnInfo").textContent="";el("learnInfo").style.color="var(--brand)";
+  el("learnHint").textContent="👆 카드를 눌러보세요";
+  const btn=el("learnNextBtn");btn.textContent=(learnIdx===learnQueue.length-1)?"다 배웠어요 ✅":"다음 한자 →";btn.onclick=learnNext;
+}
+function learnFlip(){if(learnIdx>=learnQueue.length)return;const q=learnQueue[learnIdx];learnFlipped=!learnFlipped;
+  el("learnInfo").textContent=learnFlipped?`${q.hun} ${q.eum}`:"";
+  el("learnHint").textContent=learnFlipped?"뜻·음을 소리 내어 읽어요 🔊":"👆 카드를 눌러보세요";
+  if(learnFlipped)speak(`${q.hun} ${q.eum}`);}
+function learnNext(){
+  learnIdx++;
+  if(learnIdx>=learnQueue.length){
+    el("learnAsk").textContent="";el("learnChar").textContent="🎉";el("learnChar").style.fontSize="80px";
+    el("learnInfo").textContent="다 배웠어요!";el("learnInfo").style.color="var(--ok)";
+    el("learnFill").style.width="100%";el("learnNo").textContent=`${learnQueue.length} / ${learnQueue.length}`;
+    el("learnHint").textContent="이제 문제로 확인해 볼까요?";
+    const btn=el("learnNextBtn");btn.textContent="📚 문제 풀어보기";btn.onclick=()=>{goBack();openTypes();};
+    bigConfetti();return;
+  }
+  renderLearn();
+}
+
+function startMock(){
+  curMode="mock";history.push("game");correctCnt=0;idx=0;
+  const hasPic=poolChars(curLevel).some(x=>x.emoji);
+  const spec=["pic","pic","char2hun","char2hun","char2hun","char2hun","hun2char","hun2char","hun2char","hun2char","hun2char",
+    "word2read","word2read","word2read","read2word","read2word","read2word","sentence","sentence","sentence"];
+  queue=buildRound(spec);el("titleMini").textContent=curLevel+" 모의고사";show("gameScreen");render();
+}
+function startType(t){
+  curMode="type";history.push("game");correctCnt=0;idx=0;
+  let n=10;
+  if(t==="sentence") n=Math.min(10,poolWords(curLevel).filter(x=>x.sentence).length);
+  queue=buildRound(Array(n).fill(t));el("titleMini").textContent=curLevel+" 연습";show("gameScreen");render();
+}
+
+/* ===== 렌더 ===== */
+let autoT=null;
+function stopAuto(){if(autoT){clearTimeout(autoT);autoT=null;}}
+function render(){
+  stopAuto();el("askText").classList.remove("hidden");
+  el("feedback").innerHTML="";el("sealStamp").className="seal-stamp";
+  const q=queue[idx];
+  el("qNo").textContent=`문제 ${idx+1} / ${queue.length}`;
+  el("qTypeTag").textContent=TYPE_LABEL[q.type];
+  el("askLine").textContent=ASK_LINE[q.type];
+  el("progFill").style.width=(idx/queue.length*100)+"%";
+  const d=q.disp;let html="";
+  if(d.kind==="hanja")html=`<div class="disp-hanja">${d.v}</div>`;
+  else if(d.kind==="word")html=`<div class="disp-word">${d.v}</div>`;
+  else if(d.kind==="emoji")html=`<div class="disp-emoji">${d.v}</div>`;
+  else if(d.kind==="text")html=`<div class="disp-text">${d.v}</div>`;
+  else if(d.kind==="sentence"){const parts=d.v.split(/\[|\]/);html=`<div class="disp-sentence">${parts.map(p=>p===d.word?`<span class="u">${p}</span>`:p).join("")}</div>`;}
+  el("dispArea").innerHTML=html;
+  el("askText").textContent=(q.optKind==="hanja")?"알맞은 한자를 골라요":"알맞은 답을 골라요";
+  const box=el("optionsBox");
+  box.className="options"+((q.disp.kind==="sentence"||q.type==="word2read"||q.type==="read2word"||q.type==="char2hun")?" single":"");
+  box.innerHTML="";
+  q.options.forEach((v,i)=>{const b=document.createElement("button");b.className="opt"+(q.optKind==="hanja"?" hanja":"");
+    b.innerHTML=`<span class="num">${NUM[i]}</span><span class="val">${v}</span>`;b.onclick=()=>choose(b,v,q);box.appendChild(b);});
+}
+function choose(btn,chosen,q){
+  const box=btn.parentElement;[...box.children].forEach(c=>c.onclick=null);
+  const ok=chosen===q.answer;
+  if(ok){btn.classList.add("correct");stars++;correctCnt++;updateScore();beep(true);
+    const s=el("sealStamp");s.className="seal-stamp hit";confetti();}
+  else{btn.classList.add("wrong");
+    [...box.children].forEach(c=>{if(c.querySelector(".val").textContent===q.answer)c.classList.add("correct");else if(c!==btn)c.classList.add("dim");});
+    beep(false);const card=document.querySelector(".qcard");if(card){card.classList.add("shake");setTimeout(()=>card.classList.remove("shake"),300);}}
+  setTimeout(()=>speak(sayOf(q)),350);
+  const last=idx===queue.length-1;
+  el("askText").classList.add("hidden");
+  if(ok){
+    el("feedback").innerHTML=`<div class="msg ok">잘했어요! 🎉</div><div class="exp">${q.exp}</div><div class="bar"><i></i></div>`;
+    stopAuto();autoT=setTimeout(()=>{autoT=null;if(!el("gameScreen").classList.contains("hidden"))next();},1800);
+  }else{
+    el("feedback").innerHTML=`<div class="msg no">아쉬워요!</div><div class="exp">${q.exp}</div>`+
+      `<button class="next-btn" onclick="next()">${last?"결과 보기 🏁":"다음 문제 →"}</button>`;
+  }
+}
+function next(){stopAuto();idx++;if(idx>=queue.length){showResult();return;}render();}
+function showResult(){
+  history.push("result");show("resultScreen");
+  const total=queue.length,got=correctCnt,ratio=got/total;
+  const s=ratio>=0.9?3:ratio>=0.6?2:1;
+  el("resultStars").textContent="⭐".repeat(s)+"☆".repeat(3-s);
+  el("resultDetail").textContent=`${total}문제 중 ${got}개 정답!`;
+  el("certLvl").textContent="이지노트 · "+curLevel;
+  const pass=ratio>=0.7,ps=el("passSeal");
+  if(pass){el("crown").textContent=ratio>=0.9?"👑":"🎖️";el("resultTitle").textContent=ratio>=0.9?"완벽 합격!":"합격!";
+    ps.innerHTML="合<br>格";ps.style.color="var(--seal)";ps.style.borderColor="var(--seal)";bigConfetti();}
+  else{el("crown").textContent="💪";el("resultTitle").textContent="조금만 더!";
+    ps.innerHTML="再<br>挑";ps.style.color="#c99a2a";ps.style.borderColor="#c99a2a";}
+  ps.classList.remove("show");void ps.offsetWidth;ps.classList.add("show");
+}
+function replay(){history.pop();if(curMode==="mock"){startMock();history.pop();}else{startType(queue[0].type);history.pop();}}
+
+/* ===== 읽어주기 ===== */
+let soundOn=true;
+try{soundOn=localStorage.getItem("hanjaSound")!=="off";}catch(e){}
+function paintSnd(){const b=el("sndBtn");b.textContent=soundOn?"🔊":"🔇";b.classList.toggle("off",!soundOn);}
+function toggleSound(){soundOn=!soundOn;try{localStorage.setItem("hanjaSound",soundOn?"on":"off");}catch(e){}
+  paintSnd();if(!soundOn){try{speechSynthesis.cancel();}catch(e){}}else speak("소리 켜기");}
+function sayOf(q){const CH=poolChars(curLevel),WD=poolWords(curLevel);
+  const c=CH.find(x=>x.c===q.key);if(c)return c.hun+" "+c.eum;
+  const w=WD.find(x=>x.w===q.key);return w?w.read:"";}
+function speak(t){if(!soundOn||!t||!("speechSynthesis" in window))return;
+  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="ko-KR";u.rate=0.85;
+    const v=speechSynthesis.getVoices().find(x=>/^ko/i.test(x.lang));if(v)u.voice=v;speechSynthesis.speak(u);}catch(e){}}
+if("speechSynthesis" in window){try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>speechSynthesis.getVoices();}catch(e){}}
+
+/* ===== 효과 ===== */
+let actx;
+function beep(ok){try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();
+  const o=actx.createOscillator(),g=actx.createGain();o.connect(g);g.connect(actx.destination);
+  if(ok){o.frequency.setValueAtTime(660,actx.currentTime);o.frequency.setValueAtTime(880,actx.currentTime+.1);}
+  else{o.frequency.setValueAtTime(300,actx.currentTime);o.frequency.setValueAtTime(200,actx.currentTime+.12);}
+  g.gain.setValueAtTime(.14,actx.currentTime);g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+.3);
+  o.start();o.stop(actx.currentTime+.3);}catch(e){}}
+function confetti(){const e=["🎉","⭐","✨","🌟"];for(let i=0;i<7;i++){const c=document.createElement("div");c.className="confetti";c.textContent=pick(e);
+  c.style.left=Math.random()*100+"vw";c.style.animationDuration=(1+Math.random())+"s";document.body.appendChild(c);setTimeout(()=>c.remove(),2200);}}
+function bigConfetti(){const e=["🎉","⭐","✨","🌟","🎊","🥳","👏"];for(let i=0;i<28;i++){const c=document.createElement("div");c.className="confetti";c.textContent=pick(e);
+  c.style.left=Math.random()*100+"vw";c.style.fontSize=(18+Math.random()*18)+"px";c.style.animationDuration=(1.2+Math.random()*1.3)+"s";document.body.appendChild(c);setTimeout(()=>c.remove(),3000);}}
+updateScore();paintSnd();
+if("serviceWorker" in navigator){ navigator.serviceWorker.register("sw.js").catch(()=>{}); }
+</script>
+</body>
+</html>
