@@ -7,7 +7,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
-<meta name="theme-color" content="#f6efdd">
+<meta name="theme-color" content="#faf5ec">
 <meta name="apple-mobile-web-app-title" content="한자급수">
 <style>
   :root{
@@ -166,15 +166,48 @@
   .confetti{position:fixed;top:-20px;font-size:22px;pointer-events:none;z-index:99;animation:fall linear forwards;}
   @keyframes fall{to{transform:translateY(105vh) rotate(360deg);opacity:.9}}
   .hidden{display:none !important;}
+
+  /* ===== 이지노트 테마 (구구단 놀이터와 같은 색) ===== */
+  :root{--ink:#403833;--sub:#635C59;--bg:#faf5ec;--note:#fffdf8;--rose:#C25E6C;--line:#e6dccd;--navy:#403833;--brand:#C25E6C;--seal:#C25E6C;--ok:#4f7440;
+    --butter:#ecd391;--pink:#e3b3b7;--sky:#aed0e2;--sage:#b5caac;--lilac:#c9bfde;--apricot:#ecbd97;}
+  body{background:var(--bg);}
+  button{font-family:inherit;}
+  .back,.snd,.score{background:var(--note);}
+  .mascot{animation:bob 2.4s ease-in-out infinite;margin:10px 0 12px;}
+  .mascot svg{width:150px;display:block;margin:0 auto;}
+  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+  .hero h1{font-size:34px;} .hero p,.qcard .askline,.type-btn .td,.feedback .exp,.cert .detail{color:var(--sub);}
+  .lvl-card,.menu-card{color:var(--ink);box-shadow:0 5px 0 rgba(64,56,51,.13);}
+  .lvl-card:active,.menu-card:active{box-shadow:0 2px 0 rgba(64,56,51,.13);}
+  .lvl-card .lv,.menu-card .ico{width:60px;height:60px;border-radius:15px;background:var(--note);display:flex;align-items:center;justify-content:center;font-weight:900;flex:none;}
+  .lvl-card .lv{font-size:24px;} .menu-card .ico{font-size:30px;}
+  .lvl-card .l2,.menu-card .l2{opacity:.8;font-size:14px;}
+  .lv8{background:var(--sage);} .lv8 .lv{color:#4f7440;} .lv7{background:var(--sky);} .lv7 .lv{color:#3375B8;} .lv6{background:var(--lilac);} .lv6 .lv{color:#6d5a9c;}
+  .cA{background:var(--pink);} .cA .ico{color:#C25E6C;} .cB{background:var(--butter);} .cB .ico{color:#8f6d14;} .cC{background:var(--sage);} .cC .ico{color:#4f7440;}
+  .lvl-tag{background:var(--butter);color:var(--ink);}
+  .type-btn{background:var(--note);} .type-btn .tt,.type-btn .td{display:block;} .type-btn .n{color:var(--ink);}
+  .type-btn:nth-of-type(1) .n{background:var(--pink);} .type-btn:nth-of-type(2) .n{background:var(--sky);} .type-btn:nth-of-type(3) .n{background:var(--sage);}
+  .type-btn:nth-of-type(4) .n{background:var(--lilac);} .type-btn:nth-of-type(5) .n{background:var(--apricot);} .type-btn:nth-of-type(6) .n{background:var(--butter);}
+  .qno{color:var(--ink);} .qtype{background:var(--sky);color:var(--ink);}
+  .progress{background:#ede4d5;box-shadow:none;} .progress .fill{background:var(--sage);}
+  .qcard{background:var(--note);border:none;border-radius:26px;box-shadow:0 5px 0 var(--line);overflow:visible;margin-top:8px;}
+  .qcard::before{content:"";position:absolute;right:24px;top:-9px;width:26px;height:46px;background:var(--rose);border-radius:3px 3px 0 0;clip-path:polygon(0 0,100% 0,100% 100%,50% 74%,0 100%);}
+  .disp-hanja,.disp-word{color:var(--ink);text-shadow:none;}
+  .opt{background:var(--note);box-shadow:0 4px 0 var(--line);border-radius:18px;} .opt:active{box-shadow:0 1px 0 var(--line);}
+  .opt .num{background:#f1e8d9;color:var(--sub);}
+  .opt.correct{background:#648f52;box-shadow:0 4px 0 #4f7440;} .opt.wrong{background:var(--rose);box-shadow:0 4px 0 #9c4855;}
+  .feedback .msg.no{color:#a84a58;} .feedback .bar{background:#ede4d5;} .feedback .bar i{background:#648f52;}
+  .next-btn,.result .again{color:var(--ink);background:var(--butter);box-shadow:0 5px 0 #d3b96f;} .next-btn:active{box-shadow:0 2px 0 #d3b96f;}
+  .cert{background:none;border:none;box-shadow:none;padding:8px 10px 6px;overflow:visible;}
+  .cert .passseal{width:80px;height:80px;font-size:26px;right:8px;top:84px;bottom:auto;}
+  .cert .crown svg{width:150px;display:block;margin:0 auto 6px;} .cert .ct{color:var(--sub);letter-spacing:1px;}
+  .result .home-b{background:var(--note);}
+  .foot{color:var(--sub);}
+  @media (prefers-reduced-motion: reduce){.mascot,.screen,.confetti{animation:none !important;}}
 </style>
 </head>
 <body>
 <div class="wrap">
-
-  <div class="brandbar">
-    <div class="logo"><div class="mark">이</div>
-      <div class="bname">이지노트 한자<small>EASYNOTE</small></div></div>
-  </div>
 
   <div class="topbar">
     <button class="back" id="backBtn" onclick="goBack()">←</button>
@@ -186,7 +219,7 @@
   <!-- 홈: 급수 -->
   <div class="screen" id="homeScreen">
     <div class="hero">
-      <div class="tiger">🐯</div>
+      <div class="mascot" id="mascot"></div>
       <h1>한자 급수 도전!</h1>
       <p>기출 유형으로 연습해요</p>
     </div>
@@ -200,9 +233,9 @@
   <div class="screen hidden" id="modeScreen">
     <div style="text-align:center"><span class="lvl-tag" id="modeLvlTag">8급</span></div>
     <div class="section-label">무엇을 할까요?</div>
-    <button class="menu-card cC" onclick="startLearn()"><span class="ico">📖</span><span><span class="l1">한자 배우기</span><br><span class="l2">카드를 넘기며 뜻·음을 익혀요</span></span></button>
-    <button class="menu-card cB" onclick="openTypes()"><span class="ico">📚</span><span><span class="l1">유형별 연습</span><br><span class="l2">문제 종류를 골라서 연습</span></span></button>
-    <button class="menu-card cA" onclick="startMock()"><span class="ico">🏆</span><span><span class="l1">모의고사 도전</span><br><span class="l2">진짜 시험처럼 20문제 · 합격 도장 받기</span></span></button>
+    <button class="menu-card cC" onclick="startLearn()"><span class="ico">字</span><span><span class="l1">한자 배우기</span><br><span class="l2">카드를 넘기며 뜻·음을 익혀요</span></span></button>
+    <button class="menu-card cB" onclick="openTypes()"><span class="ico">?</span><span><span class="l1">유형별 연습</span><br><span class="l2">문제 종류를 골라서 연습</span></span></button>
+    <button class="menu-card cA" onclick="startMock()"><span class="ico">合</span><span><span class="l1">모의고사 도전</span><br><span class="l2">진짜 시험처럼 20문제 · 합격 도장 받기</span></span></button>
   </div>
 
   <!-- 배우기: 플래시카드 -->
@@ -215,7 +248,7 @@
       <div id="learnInfo" style="margin-top:8px;font-size:28px;font-weight:900;color:var(--brand);min-height:36px"></div>
     </div>
     <div class="ask" id="learnHint">👆 카드를 눌러보세요</div>
-    <button class="next-btn" id="learnNextBtn" onclick="learnNext()" style="background:linear-gradient(135deg,#2bb3a3,#1f8f82);box-shadow:0 4px 0 #167268">다음 한자 →</button>
+    <button class="next-btn" id="learnNextBtn" onclick="learnNext()">다음 한자 →</button>
   </div>
 
   <!-- 유형 -->
@@ -248,7 +281,7 @@
   <div class="screen hidden" id="resultScreen">
     <div class="result">
       <div class="cert">
-        <div class="crown" id="crown">👑</div>
+        <div class="crown" id="crown"></div>
         <div class="ct" id="certLvl">이지노트 · 8급</div>
         <div class="big" id="resultTitle">합격!</div>
         <div class="stars-line" id="resultStars">⭐⭐⭐</div>
@@ -494,13 +527,31 @@ function showResult(){
   el("resultDetail").textContent=`${total}문제 중 ${got}개 정답!`;
   el("certLvl").textContent="이지노트 · "+curLevel;
   const pass=ratio>=0.7,ps=el("passSeal");
-  if(pass){el("crown").textContent=ratio>=0.9?"👑":"🎖️";el("resultTitle").textContent=ratio>=0.9?"완벽 합격!":"합격!";
+  if(pass){el("crown").innerHTML=noteSvg("happy","star");el("resultTitle").textContent=ratio>=0.9?"완벽 합격!":"합격!";
     ps.innerHTML="合<br>格";ps.style.color="var(--seal)";ps.style.borderColor="var(--seal)";bigConfetti();}
-  else{el("crown").textContent="💪";el("resultTitle").textContent="조금만 더!";
-    ps.innerHTML="再<br>挑";ps.style.color="#c99a2a";ps.style.borderColor="#c99a2a";}
+  else{el("crown").innerHTML=noteSvg("smile","star");el("resultTitle").textContent="조금만 더!";
+    ps.innerHTML="再<br>挑";ps.style.color="#8f6d14";ps.style.borderColor="#8f6d14";}
   ps.classList.remove("show");void ps.offsetWidth;ps.classList.add("show");
 }
 function replay(){history.pop();if(curMode==="mock"){startMock();history.pop();}else{startType(queue[0].type);history.pop();}}
+
+/* ===== 노트 친구 (표정: smile 기본, happy 활짝) ===== */
+function face(mood){
+  const line=(d,w)=>`<path d="${d}" fill="none" stroke="#403833" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const eyes = mood==="happy" ? line("M-64 2 Q-50 -16 -36 2",9)+line("M36 2 Q50 -16 64 2",9)
+    : `<circle cx="-50" cy="-4" r="13" fill="#403833"/><circle cx="50" cy="-4" r="13" fill="#403833"/>`;
+  const mouth = mood==="happy" ? `<path d="M-22 10 H22 Q18 38 0 38 Q-18 38 -22 10Z" fill="#C25E6C" stroke="#403833" stroke-width="7" stroke-linejoin="round"/>`
+    : line("M-20 12 Q0 34 20 12",9);
+  return eyes+mouth+`<ellipse cx="-82" cy="20" rx="17" ry="10" fill="#f3b3b3"/><ellipse cx="82" cy="20" rx="17" ry="10" fill="#f3b3b3"/>`;
+}
+function noteSvg(mood, mark){
+  const x = mark==="star"
+    ? `<path d="M0 -122 L17 -87 L55 -82 L27 -55 L34 -17 L0 -35 L-34 -17 L-27 -55 L-55 -82 L-17 -87Z" fill="#ecc35c" stroke="#ecc35c" stroke-width="12" stroke-linejoin="round"/>`
+    : `<path d="M-11.0 -64.6V-57.8H-51.1V-45.5H-11.0V-29.5C-11.0 -28.0 -11.7 -27.6 -13.8 -27.6C-16.0 -27.5 -24.1 -27.6 -30.7 -27.8C-28.5 -24.2 -25.9 -18.4 -25.2 -14.5C-16.1 -14.5 -9.2 -14.8 -4.1 -16.7C1.2 -18.7 2.8 -22.2 2.8 -29.2V-45.5H43.4V-57.8H2.8V-58.6C11.8 -64.1 20.1 -71.7 26.3 -78.8L17.9 -85.1L15.0 -84.5H-32.7V-72.8H3.7C0.5 -69.8 -2.9 -66.9 -6.3 -64.6ZM-50.8 -105.4V-77.4H-38.0V-93.1H29.2V-77.4H42.5V-105.4H2.7V-115.8H-11.1V-105.4Z" fill="#6b9a5b"/>`;
+  return `<svg viewBox="-160 -190 320 330" aria-hidden="true"><rect x="-140" y="-158" width="280" height="290" rx="44" fill="#e6dccd"/><rect x="-140" y="-168" width="280" height="290" rx="44" fill="#fffdf8"/><path d="M62 -184 h44 v74 l-22 -17 l-22 17z" fill="#C25E6C" stroke="#C25E6C" stroke-width="6" stroke-linejoin="round"/>${x}<g transform="translate(0 42)">${face(mood)}</g></svg>`;
+}
+
+el("mascot").innerHTML=noteSvg("smile","zi");
 
 /* ===== 읽어주기 ===== */
 let soundOn=true;
