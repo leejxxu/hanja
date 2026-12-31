@@ -185,6 +185,7 @@
   .lv8{background:var(--sage);} .lv8 .lv{color:#4f7440;} .lv7{background:var(--sky);} .lv7 .lv{color:#3375B8;} .lv6{background:var(--lilac);} .lv6 .lv{color:#6d5a9c;}
   .lv5s{background:var(--apricot);} .lv5s .lv{color:#a65a24;font-size:19px;letter-spacing:-1px;}
   .lvl-card{padding:15px 18px;}
+  .cN{background:var(--sky);} .cN .ico{color:#3375B8;}
   .cA{background:var(--pink);} .cA .ico{color:#C25E6C;} .cB{background:var(--butter);} .cB .ico{color:#8f6d14;} .cC{background:var(--sage);} .cC .ico{color:#4f7440;}
   .lvl-tag{background:var(--butter);color:var(--ink);}
   .type-btn{background:var(--note);} .type-btn .tt,.type-btn .td{display:block;} .type-btn .n{color:var(--ink);}
@@ -236,7 +237,8 @@
   <div class="screen hidden" id="modeScreen">
     <div style="text-align:center"><span class="lvl-tag" id="modeLvlTag">8급</span></div>
     <div class="section-label">무엇을 할까요?</div>
-    <button class="menu-card cC" onclick="startLearn()"><span class="ico">字</span><span><span class="l1">한자 배우기</span><br><span class="l2">카드를 넘기며 뜻·음을 익혀요</span></span></button>
+    <button class="menu-card cN" id="newBtn" onclick="startLearn(true)"><span class="ico">新</span><span><span class="l1">새 한자만 배우기</span><br><span class="l2" id="newDesc"></span></span></button>
+    <button class="menu-card cC" onclick="startLearn()"><span class="ico">字</span><span><span class="l1">한자 배우기</span><br><span class="l2" id="learnDesc">카드를 넘기며 뜻·음을 익혀요</span></span></button>
     <button class="menu-card cB" onclick="openTypes()"><span class="ico">?</span><span><span class="l1">유형별 연습</span><br><span class="l2">문제 종류를 골라서 연습</span></span></button>
     <button class="menu-card cA" onclick="startMock()"><span class="ico">合</span><span><span class="l1">모의고사 도전</span><br><span class="l2" id="mockDesc">진짜 시험처럼 25문제 · 합격 도장 받기</span></span></button>
   </div>
@@ -579,7 +581,10 @@ function buildRound(spec){
 function show(s){["homeScreen","modeScreen","learnScreen","typeScreen","gameScreen","resultScreen"].forEach(x=>el(x).classList.add("hidden"));el(s).classList.remove("hidden");}
 function updateScore(){el("scoreNum").textContent=stars;}
 function goHome(){stopAuto();history=["home"];el("titleMini").textContent="급수 고르기";show("homeScreen");}
-function pickLevel(lv){curLevel=lv;history.push("mode");el("modeLvlTag").textContent=lv;el("mockDesc").textContent=`진짜 시험처럼 ${mockCount(lv)}문제 · 합격 도장 받기`;el("titleMini").textContent=lv+" 도전";show("modeScreen");}
+function pickLevel(lv){curLevel=lv;history.push("mode");el("modeLvlTag").textContent=lv;el("newBtn").classList.toggle("hidden",lv==="8급");
+  el("newDesc").textContent=`${lv}에 새로 나온 ${NEW_CHARS[lv].length}자만 모았어요`;
+  el("learnDesc").textContent=lv==="8급"?"카드를 넘기며 뜻·음을 익혀요":`앞 급수까지 모두 ${poolChars(lv).length}자를 익혀요`;
+  el("mockDesc").textContent=`진짜 시험처럼 ${mockCount(lv)}문제 · 합격 도장 받기`;el("titleMini").textContent=lv+" 도전";show("modeScreen");}
 function openTypes(){history.push("type");el("typeLvlTag").textContent=curLevel;el("titleMini").textContent=curLevel+" 유형 연습";show("typeScreen");}
 function goBack(){stopAuto();history.pop();const p=history[history.length-1]||"home";
   if(p==="mode"){el("titleMini").textContent=curLevel+" 도전";show("modeScreen");}
@@ -588,7 +593,7 @@ function goBack(){stopAuto();history.pop();const p=history[history.length-1]||"h
 
 /* ===== 배우기(플래시카드) ===== */
 let learnQueue=[],learnIdx=0,learnFlipped=false;
-function startLearn(){curMode="learn";history.push("learn");learnQueue=shuffle(poolChars(curLevel));learnIdx=0;el("titleMini").textContent=curLevel+" 배우기";show("learnScreen");renderLearn();}
+function startLearn(onlyNew){curMode="learn";history.push("learn");learnQueue=shuffle(onlyNew===true?NEW_CHARS[curLevel]:poolChars(curLevel));learnIdx=0;el("titleMini").textContent=curLevel+(onlyNew===true?" 새 한자":" 배우기");show("learnScreen");renderLearn();}
 function renderLearn(){
   learnFlipped=false;const q=learnQueue[learnIdx];
   el("learnNo").textContent=`${learnIdx+1} / ${learnQueue.length}`;
