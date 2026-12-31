@@ -183,6 +183,8 @@
   .lvl-card .lv{font-size:24px;} .menu-card .ico{font-size:30px;}
   .lvl-card .l2,.menu-card .l2{opacity:.8;font-size:14px;}
   .lv8{background:var(--sage);} .lv8 .lv{color:#4f7440;} .lv7{background:var(--sky);} .lv7 .lv{color:#3375B8;} .lv6{background:var(--lilac);} .lv6 .lv{color:#6d5a9c;}
+  .lv5s{background:var(--apricot);} .lv5s .lv{color:#a65a24;font-size:19px;letter-spacing:-1px;}
+  .lvl-card{padding:15px 18px;}
   .cA{background:var(--pink);} .cA .ico{color:#C25E6C;} .cB{background:var(--butter);} .cB .ico{color:#8f6d14;} .cC{background:var(--sage);} .cC .ico{color:#4f7440;}
   .lvl-tag{background:var(--butter);color:var(--ink);}
   .type-btn{background:var(--note);} .type-btn .tt,.type-btn .td{display:block;} .type-btn .n{color:var(--ink);}
@@ -227,6 +229,7 @@
     <button class="lvl-card lv8" onclick="pickLevel('8급')"><div class="lv">8급</div><div><div class="l1">8급 · 첫걸음</div><div class="l2">가장 쉬운 30자 · 숫자·가족·방향</div></div></button>
     <button class="lvl-card lv7" onclick="pickLevel('7급')"><div class="lv">7급</div><div><div class="l1">7급 · 한 걸음 더</div><div class="l2">8급 + 새 한자 20자 (총 50자)</div></div></button>
     <button class="lvl-card lv6" onclick="pickLevel('6급')"><div class="lv">6급</div><div><div class="l1">6급 · 도전!</div><div class="l2">7급 + 새 한자 20자 (총 70자)</div></div></button>
+    <button class="lvl-card lv5s" onclick="pickLevel('준5급')"><div class="lv">준5급</div><div><div class="l1">준5급 · 한자 박사!</div><div class="l2">6급 + 새 한자 30자 (총 100자)</div></div></button>
   </div>
 
   <!-- 모드 -->
@@ -235,7 +238,7 @@
     <div class="section-label">무엇을 할까요?</div>
     <button class="menu-card cC" onclick="startLearn()"><span class="ico">字</span><span><span class="l1">한자 배우기</span><br><span class="l2">카드를 넘기며 뜻·음을 익혀요</span></span></button>
     <button class="menu-card cB" onclick="openTypes()"><span class="ico">?</span><span><span class="l1">유형별 연습</span><br><span class="l2">문제 종류를 골라서 연습</span></span></button>
-    <button class="menu-card cA" onclick="startMock()"><span class="ico">合</span><span><span class="l1">모의고사 도전</span><br><span class="l2">진짜 시험처럼 20문제 · 합격 도장 받기</span></span></button>
+    <button class="menu-card cA" onclick="startMock()"><span class="ico">合</span><span><span class="l1">모의고사 도전</span><br><span class="l2" id="mockDesc">진짜 시험처럼 25문제 · 합격 도장 받기</span></span></button>
   </div>
 
   <!-- 배우기: 플래시카드 -->
@@ -326,6 +329,18 @@ const NEW_CHARS = {
     {c:"心",hun:"마음",eum:"심",emoji:"❤️"},{c:"羊",hun:"양",eum:"양",emoji:"🐑"},{c:"魚",hun:"물고기",eum:"어",emoji:"🐟"},
     {c:"玉",hun:"구슬",eum:"옥",emoji:"💎"},{c:"牛",hun:"소",eum:"우",emoji:"🐄"},{c:"耳",hun:"귀",eum:"이",emoji:"👂"},
     {c:"地",hun:"땅",eum:"지"},{c:"川",hun:"내",eum:"천",emoji:"🌊"},{c:"千",hun:"일천",eum:"천"},{c:"天",hun:"하늘",eum:"천"}
+  ],
+  "준5급":[
+    {c:"車",hun:"수레",eum:"거",emoji:"🚗"},{c:"巾",hun:"수건",eum:"건"},{c:"古",hun:"예",eum:"고"},
+    {c:"工",hun:"장인",eum:"공",emoji:"🔨"},{c:"今",hun:"이제",eum:"금"},{c:"同",hun:"한가지",eum:"동"},
+    {c:"力",hun:"힘",eum:"력",emoji:"💪"},{c:"立",hun:"설",eum:"립"},{c:"末",hun:"끝",eum:"말"},
+    {c:"文",hun:"글월",eum:"문"},{c:"方",hun:"모",eum:"방"},{c:"本",hun:"근본",eum:"본"},
+    {c:"夫",hun:"지아비",eum:"부"},{c:"不",hun:"아니",eum:"불"},{c:"士",hun:"선비",eum:"사"},
+    {c:"夕",hun:"저녁",eum:"석",emoji:"🌆"},{c:"世",hun:"세상",eum:"세"},{c:"少",hun:"적을",eum:"소"},
+    {c:"食",hun:"먹을",eum:"식",emoji:"🍚"},{c:"央",hun:"가운데",eum:"앙"},{c:"王",hun:"임금",eum:"왕",emoji:"👑"},
+    {c:"位",hun:"자리",eum:"위"},{c:"衣",hun:"옷",eum:"의",emoji:"👕"},{c:"字",hun:"글자",eum:"자"},
+    {c:"自",hun:"스스로",eum:"자"},{c:"正",hun:"바를",eum:"정"},{c:"主",hun:"주인",eum:"주"},
+    {c:"寸",hun:"마디",eum:"촌"},{c:"向",hun:"향할",eum:"향"},{c:"休",hun:"쉴",eum:"휴"}
   ]
 };
 
@@ -343,7 +358,30 @@ const NEW_WORDS = {
     {w:"五月",read:"오월",mean:"다섯째 달",sentence:"[五月]에 소풍을 가요."},
     {w:"七月",read:"칠월",mean:"일곱째 달"},{w:"十月",read:"시월",mean:"열째 달(시월로 읽어요)"},
     {w:"六月",read:"유월",mean:"여섯째 달(유월로 읽어요)"},{w:"四十",read:"사십",mean:"숫자 40"},
-    {w:"日月",read:"일월",mean:"해와 달"}
+    {w:"日月",read:"일월",mean:"해와 달"},
+    {w:"一月",read:"일월",mean:"한 해의 첫째 달",sentence:"[一月]에 떡국을 먹어요."},
+    {w:"二月",read:"이월",mean:"둘째 달"},
+    {w:"四月",read:"사월",mean:"넷째 달",sentence:"[四月]에 벚꽃이 피어요."},
+    {w:"八月",read:"팔월",mean:"여덟째 달",sentence:"[八月]에 바다에 가요."},
+    {w:"九月",read:"구월",mean:"아홉째 달"},
+    {w:"一日",read:"일일",mean:"하루"},
+    {w:"二十",read:"이십",mean:"숫자 20"},
+    {w:"八十",read:"팔십",mean:"숫자 80"},
+    {w:"九十",read:"구십",mean:"숫자 90"},
+    {w:"水火",read:"수화",mean:"물과 불"},
+    {w:"土木",read:"토목",mean:"흙과 나무"},
+    {w:"火木",read:"화목",mean:"불과 나무"},
+    {w:"水門",read:"수문",mean:"물을 막거나 흐르게 하는 문",sentence:"비가 많이 와서 댐의 [水門]을 열었어요."},
+    {w:"南門",read:"남문",mean:"남쪽 문",sentence:"[南門]으로 들어가면 공원이 있어요."},
+    {w:"北門",read:"북문",mean:"북쪽 문"},
+    {w:"西門",read:"서문",mean:"서쪽 문"},
+    {w:"東南",read:"동남",mean:"동쪽과 남쪽 사이"},
+    {w:"父女",read:"부녀",mean:"아버지와 딸"},
+    {w:"母子",read:"모자",mean:"어머니와 아들"},
+    {w:"男子",read:"남자",mean:"남성인 사람",sentence:"[男子] 아이들이 축구를 해요."},
+    {w:"女子",read:"여자",mean:"여성인 사람",sentence:"[女子] 아이들이 줄넘기를 해요."},
+    {w:"子弟",read:"자제",mean:"남의 아들을 높여 부르는 말"},
+    {w:"一人",read:"일인",mean:"한 사람"}
   ],
   "7급":[
     {w:"大小",read:"대소",mean:"크고 작음"},{w:"上下",read:"상하",mean:"위와 아래"},
@@ -352,7 +390,30 @@ const NEW_WORDS = {
     {w:"出入",read:"출입",mean:"나가고 들어옴"},{w:"左右",read:"좌우",mean:"왼쪽과 오른쪽"},
     {w:"內外",read:"내외",mean:"안과 밖"},{w:"大門",read:"대문",mean:"큰 문",sentence:"[大門]을 활짝 열었어요."},
     {w:"靑山",read:"청산",mean:"푸른 산"},{w:"白人",read:"백인",mean:"살빛이 흰 사람"},
-    {w:"山中",read:"산중",mean:"산 속"}
+    {w:"山中",read:"산중",mean:"산 속"},
+    {w:"火山",read:"화산",mean:"불을 뿜는 산",sentence:"[火山]이 연기를 뿜어요."},
+    {w:"白金",read:"백금",mean:"은백색으로 빛나는 귀한 금속",sentence:"엄마 반지는 [白金]으로 만들었어요."},
+    {w:"木手",read:"목수",mean:"나무로 집이나 물건을 만드는 사람",sentence:"[木手] 아저씨가 의자를 만들어요."},
+    {w:"山水",read:"산수",mean:"산과 물"},
+    {w:"人口",read:"인구",mean:"사는 사람의 수",sentence:"우리 도시는 [人口]가 많아요."},
+    {w:"出口",read:"출구",mean:"나가는 곳",sentence:"[出口]는 오른쪽에 있어요."},
+    {w:"外出",read:"외출",mean:"밖으로 나감",sentence:"[外出]하고 오면 손을 씻어요."},
+    {w:"日出",read:"일출",mean:"해가 떠오름",sentence:"새해 아침에 [日出]을 보았어요."},
+    {w:"下山",read:"하산",mean:"산에서 내려옴",sentence:"어두워지기 전에 [下山]해요."},
+    {w:"入山",read:"입산",mean:"산에 들어감"},
+    {w:"水中",read:"수중",mean:"물속"},
+    {w:"水上",read:"수상",mean:"물 위"},
+    {w:"下水",read:"하수",mean:"쓰고 버리는 물"},
+    {w:"年中",read:"연중",mean:"한 해 동안"},
+    {w:"年內",read:"연내",mean:"올해 안"},
+    {w:"年上",read:"연상",mean:"나이가 더 많음"},
+    {w:"一年",read:"일년",mean:"열두 달",sentence:"[一年]은 열두 달이에요."},
+    {w:"大人",read:"대인",mean:"어른"},
+    {w:"小人",read:"소인",mean:"나이 어린 사람"},
+    {w:"江南",read:"강남",mean:"강의 남쪽"},
+    {w:"江北",read:"강북",mean:"강의 북쪽"},
+    {w:"出土",read:"출토",mean:"땅속에서 나옴"},
+    {w:"江山",read:"강산",mean:"강과 산, 자연",sentence:"아름다운 우리 [江山]을 지켜요."}
   ],
   "6급":[
     {w:"先生",read:"선생",mean:"가르치는 사람",sentence:"[先生]님께 인사했어요."},
@@ -360,11 +421,104 @@ const NEW_WORDS = {
     {w:"生日",read:"생일",mean:"태어난 날",sentence:"오늘은 내 [生日]이에요."},
     {w:"名山",read:"명산",mean:"이름난 산"},{w:"百姓",read:"백성",mean:"일반 국민"},
     {w:"天下",read:"천하",mean:"온 세상"},{w:"名門",read:"명문",mean:"이름난 집안"},
-    {w:"石山",read:"석산",mean:"돌이 많은 산"},{w:"江山",read:"강산",mean:"강과 산, 자연"}
+    {w:"石山",read:"석산",mean:"돌이 많은 산"},
+    {w:"姓名",read:"성명",mean:"성과 이름",sentence:"시험지에 [姓名]을 써요."},
+    {w:"人名",read:"인명",mean:"사람 이름"},
+    {w:"地名",read:"지명",mean:"땅 이름"},
+    {w:"地下",read:"지하",mean:"땅속",sentence:"자동차를 [地下] 주차장에 세웠어요."},
+    {w:"土地",read:"토지",mean:"땅"},
+    {w:"大地",read:"대지",mean:"넓고 큰 땅"},
+    {w:"中心",read:"중심",mean:"한가운데",sentence:"원의 [中心]에 점을 찍어요."},
+    {w:"人心",read:"인심",mean:"사람의 마음",sentence:"할머니 동네는 [人心]이 좋아요."},
+    {w:"內心",read:"내심",mean:"속마음"},
+    {w:"山林",read:"산림",mean:"산과 숲",sentence:"[山林]을 푸르게 가꿔요."},
+    {w:"人生",read:"인생",mean:"사람이 살아가는 일"},
+    {w:"出生",read:"출생",mean:"태어남"},
+    {w:"生水",read:"생수",mean:"샘에서 나는 맑은 물",sentence:"목이 말라 [生水]를 마셨어요."},
+    {w:"木馬",read:"목마",mean:"나무로 만든 말",sentence:"놀이공원에서 회전[木馬]를 탔어요."},
+    {w:"白馬",read:"백마",mean:"털이 흰 말",sentence:"왕자님이 [白馬]를 타고 왔어요."},
+    {w:"牛馬",read:"우마",mean:"소와 말"},
+    {w:"名犬",read:"명견",mean:"이름난 개"},
+    {w:"山羊",read:"산양",mean:"산에 사는 양",sentence:"[山羊]이 바위를 잘 올라가요."},
+    {w:"人魚",read:"인어",mean:"반은 사람, 반은 물고기인 상상 속 동물",sentence:"[人魚] 공주 이야기를 읽어요."},
+    {w:"大魚",read:"대어",mean:"큰 물고기",sentence:"삼촌이 낚시로 [大魚]를 낚았어요."},
+    {w:"耳目",read:"이목",mean:"귀와 눈, 사람들의 관심"},
+    {w:"千金",read:"천금",mean:"아주 많은 돈"},
+    {w:"千年",read:"천년",mean:"백 년이 열 번 모인 시간"},
+    {w:"百年",read:"백년",mean:"십 년이 열 번 모인 시간"},
+    {w:"金石",read:"금석",mean:"쇠와 돌"},
+    {w:"玉石",read:"옥석",mean:"옥과 돌, 좋은 것과 나쁜 것"},
+    {w:"白玉",read:"백옥",mean:"흰 옥",sentence:"피부가 [白玉]처럼 하얘요."},
+    {w:"天上",read:"천상",mean:"하늘 위"}
+  ],
+  "준5급":[
+    {w:"馬車",read:"마차",mean:"말이 끄는 수레",sentence:"신데렐라가 호박 [馬車]를 탔어요."},
+    {w:"下車",read:"하차",mean:"차에서 내림",sentence:"버스에서 [下車]할 때는 조심해요."},
+    {w:"手巾",read:"수건",mean:"얼굴이나 몸을 닦는 천",sentence:"세수하고 [手巾]으로 닦아요."},
+    {w:"古木",read:"고목",mean:"오래된 나무",sentence:"마을 앞에 커다란 [古木]이 있어요."},
+    {w:"古今",read:"고금",mean:"옛날과 지금"},
+    {w:"今年",read:"금년",mean:"올해",sentence:"[今年]에는 책을 많이 읽을 거예요."},
+    {w:"木工",read:"목공",mean:"나무로 물건을 만드는 일"},
+    {w:"人工",read:"인공",mean:"사람이 만든 것",sentence:"공원에 [人工] 호수가 있어요."},
+    {w:"工夫",read:"공부",mean:"배우고 익힘",sentence:"매일 조금씩 한자 [工夫]를 해요."},
+    {w:"同生",read:"동생",mean:"나보다 나이 어린 형제",sentence:"[同生]과 사이좋게 놀아요."},
+    {w:"同一",read:"동일",mean:"똑같음"},
+    {w:"水力",read:"수력",mean:"물의 힘"},
+    {w:"火力",read:"화력",mean:"불의 힘"},
+    {w:"力士",read:"역사",mean:"힘이 아주 센 사람"},
+    {w:"自立",read:"자립",mean:"스스로 섬"},
+    {w:"中立",read:"중립",mean:"어느 편도 들지 않음"},
+    {w:"年末",read:"연말",mean:"한 해의 끝",sentence:"[年末]에 가족이 모두 모여요."},
+    {w:"月末",read:"월말",mean:"그달의 끝"},
+    {w:"文人",read:"문인",mean:"글을 쓰는 사람"},
+    {w:"文字",read:"문자",mean:"글자",sentence:"한글은 훌륭한 [文字]예요."},
+    {w:"地方",read:"지방",mean:"어느 한쪽의 땅, 서울 밖의 지역",sentence:"남부 [地方]에 비가 내려요."},
+    {w:"四方",read:"사방",mean:"동서남북 네 방향",sentence:"[四方]이 산으로 둘러싸여 있어요."},
+    {w:"方向",read:"방향",mean:"향하는 쪽",sentence:"화살표 [方向]으로 가세요."},
+    {w:"方位",read:"방위",mean:"동서남북의 방향"},
+    {w:"本人",read:"본인",mean:"바로 그 사람"},
+    {w:"本名",read:"본명",mean:"진짜 이름"},
+    {w:"日本",read:"일본",mean:"우리나라 동쪽에 있는 나라",sentence:"비행기를 타고 [日本]에 갔어요."},
+    {w:"夫人",read:"부인",mean:"남의 아내를 높여 부르는 말"},
+    {w:"不足",read:"부족",mean:"모자람(부족으로 읽어요)",sentence:"물이 [不足]해서 아껴 써요."},
+    {w:"不正",read:"부정",mean:"바르지 않음(부정으로 읽어요)"},
+    {w:"七夕",read:"칠석",mean:"견우와 직녀가 만난다는 음력 7월 7일",sentence:"견우와 직녀는 [七夕]에 만나요."},
+    {w:"世上",read:"세상",mean:"사람들이 사는 곳",sentence:"눈이 와서 온 [世上]이 하얘요."},
+    {w:"少年",read:"소년",mean:"나이 어린 남자아이",sentence:"[少年]이 씩씩하게 걸어가요."},
+    {w:"少女",read:"소녀",mean:"나이 어린 여자아이",sentence:"[少女]가 노래를 불러요."},
+    {w:"食口",read:"식구",mean:"한집에 사는 가족",sentence:"우리 집 [食口]는 모두 사이가 좋아요."},
+    {w:"食水",read:"식수",mean:"먹는 물"},
+    {w:"外食",read:"외식",mean:"밖에서 음식을 사 먹음",sentence:"생일이라 가족과 [外食]을 했어요."},
+    {w:"中央",read:"중앙",mean:"한가운데",sentence:"운동장 [中央]에 모여요."},
+    {w:"王子",read:"왕자",mean:"임금의 아들",sentence:"[王子]와 공주가 춤을 춰요."},
+    {w:"女王",read:"여왕",mean:"여자 임금",sentence:"[女王]님이 왕관을 썼어요."},
+    {w:"大王",read:"대왕",mean:"훌륭한 임금",sentence:"세종 [大王]이 한글을 만드셨어요."},
+    {w:"地位",read:"지위",mean:"사회에서의 자리"},
+    {w:"上衣",read:"상의",mean:"윗옷",sentence:"더워서 [上衣]를 벗었어요."},
+    {w:"下衣",read:"하의",mean:"아래옷"},
+    {w:"正門",read:"정문",mean:"앞쪽의 큰 문",sentence:"학교 [正門] 앞에서 만나요."},
+    {w:"正月",read:"정월",mean:"음력 첫째 달"},
+    {w:"十字",read:"십자",mean:"열 십(十) 자 모양"},
+    {w:"自己",read:"자기",mean:"바로 그 사람 자신",sentence:"[自己] 물건은 스스로 챙겨요."},
+    {w:"主人",read:"주인",mean:"물건을 가진 사람",sentence:"잃어버린 지갑의 [主人]을 찾았어요."},
+    {w:"主食",read:"주식",mean:"끼니로 먹는 음식",sentence:"우리나라의 [主食]은 밥이에요."},
+    {w:"三寸",read:"삼촌",mean:"아버지의 남자 형제",sentence:"[三寸]이 장난감을 사 주셨어요."},
+    {w:"四寸",read:"사촌",mean:"삼촌이나 이모, 고모의 아들딸",sentence:"명절에 [四寸]들과 놀았어요."},
+    {w:"向上",read:"향상",mean:"실력이 더 좋아짐"},
+    {w:"南向",read:"남향",mean:"남쪽을 향함"},
+    {w:"休日",read:"휴일",mean:"쉬는 날",sentence:"[休日]에는 늦잠을 자요."}
   ]
 };
 
-const LEVEL_ORDER=["8급","7급","6급"];
+const LEVEL_ORDER=["8급","7급","6급","준5급"];
+/* 모의고사: 대한검정회 문항 수(8·7급 25문항, 6급·준5급 50문항), 70% 이상 합격 */
+const MOCK_25={pic:3,char2hun:6,hun2char:6,word2read:4,read2word:3,sentence:3};
+const MOCK_50={pic:4,char2hun:12,hun2char:12,word2read:9,read2word:6,sentence:7};
+const mockSpec=lv=>(lv==="8급"||lv==="7급")?MOCK_25:MOCK_50;
+const mockCount=lv=>Object.values(mockSpec(lv)).reduce((a,b)=>a+b,0);
+/* 그림 문제에서 답이 두 개로 보일 수 있어 보기에서 빼는 한자 */
+const PIC_AVOID={"木":"林本","林":"木山","水":"川江","川":"水江","日":"天夕","月":"夕","人":"男子士夫王自己兄弟父主","男":"人父兄弟子夫士主自己","女":"母人姓","子":"人男弟少小己",
+  "門":"出入","口":"食入","上":"方向","下":"方向","左":"方向","右":"方向手","手":"五","山":"石土林","石":"土山玉","玉":"石","白":"方","夕":"日月","王":"人男士主父","食":"口","工":"木","力":"手","土":"地"};
 function poolChars(lv){const i=LEVEL_ORDER.indexOf(lv);return LEVEL_ORDER.slice(0,i+1).flatMap(l=>NEW_CHARS[l]);}
 function poolWords(lv){const i=LEVEL_ORDER.indexOf(lv);return LEVEL_ORDER.slice(0,i+1).flatMap(l=>NEW_WORDS[l]);}
 
@@ -373,6 +527,8 @@ const el=id=>document.getElementById(id);
 const shuffle=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(p=>p[1]);
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const sample=(a,n)=>shuffle(a).slice(0,n);
+/* 소리가 같은 낱말(日月·一月 등)이 보기에 함께 나오지 않게 고르기 */
+const sampleWords=(a,n)=>{const seen=new Set();return shuffle(a).filter(x=>!seen.has(x.read)&&seen.add(x.read)).slice(0,n);};
 const NUM=["①","②","③","④"];
 const TYPE_LABEL={pic:"그림",char2hun:"뜻·음",hun2char:"한자찾기",word2read:"낱말읽기",read2word:"한자쓰기",sentence:"문장"};
 const ASK_LINE={pic:"그림에 알맞은 한자는?",char2hun:"이 한자의 뜻과 음은?",hun2char:"이 뜻과 음의 한자는?",word2read:"이 낱말을 바르게 읽으면?",read2word:"이 낱말을 한자로 쓰면?",sentence:"밑줄 친 한자를 읽으면?"};
@@ -383,7 +539,7 @@ let stars=0,queue=[],idx=0,correctCnt=0,curMode="mock",curLevel="8급",history=[
 function genQuestion(type,CH,WD){
   if(type==="pic"){
     const q=pick(CH.filter(x=>x.emoji));
-    const opts=shuffle([q.c,...sample(CH.filter(x=>x.c!==q.c),3).map(x=>x.c)]);
+    const opts=shuffle([q.c,...sample(CH.filter(x=>x.c!==q.c&&!(PIC_AVOID[q.c]||"").includes(x.c)),3).map(x=>x.c)]);
     return {type,disp:{kind:"emoji",v:q.emoji},optKind:"hanja",options:opts,answer:q.c,exp:`${q.emoji} 은 <b>${q.c} (${q.hun} ${q.eum})</b> 예요`,key:q.c};
   }
   if(type==="char2hun"){
@@ -398,24 +554,24 @@ function genQuestion(type,CH,WD){
   }
   if(type==="word2read"){
     const q=pick(WD);
-    const opts=shuffle([q.read,...sample(WD.filter(x=>x.read!==q.read),3).map(x=>x.read)]);
+    const opts=shuffle([q.read,...sampleWords(WD.filter(x=>x.read!==q.read),3).map(x=>x.read)]);
     return {type,disp:{kind:"word",v:q.w},optKind:"text",options:opts,answer:q.read,exp:`<b>${q.w}</b> = <b>${q.read}</b> · ${q.mean}`,key:q.w};
   }
   if(type==="read2word"){
     const q=pick(WD);
-    const opts=shuffle([q.w,...sample(WD.filter(x=>x.w!==q.w),3).map(x=>x.w)]);
+    const opts=shuffle([q.w,...sampleWords(WD.filter(x=>x.read!==q.read),3).map(x=>x.w)]);
     return {type,disp:{kind:"text",v:q.read},optKind:"hanja",options:opts,answer:q.w,exp:`<b>${q.read}</b> = <b>${q.w}</b> · ${q.mean}`,key:q.w};
   }
   if(type==="sentence"){
     const sPool=WD.filter(x=>x.sentence);const q=pick(sPool);
-    const opts=shuffle([q.read,...sample(WD.filter(x=>x.read!==q.read),3).map(x=>x.read)]);
+    const opts=shuffle([q.read,...sampleWords(WD.filter(x=>x.read!==q.read),3).map(x=>x.read)]);
     return {type,disp:{kind:"sentence",v:q.sentence,word:q.w},optKind:"text",options:opts,answer:q.read,exp:`<b>${q.w}</b> = <b>${q.read}</b> · ${q.mean}`,key:q.w};
   }
 }
 function buildRound(spec){
   const CH=poolChars(curLevel),WD=poolWords(curLevel);
   const used=new Set(),out=[];
-  for(const t of spec){let q,k,tr=0;do{q=genQuestion(t,CH,WD);k=t+"|"+q.key;tr++;}while(used.has(k)&&tr<30);used.add(k);out.push(q);}
+  for(const t of spec){let q,k,tr=0;do{q=genQuestion(t,CH,WD);k=t+"|"+q.key;tr++;}while(used.has(k)&&tr<300);used.add(k);out.push(q);}
   return out;
 }
 
@@ -423,7 +579,7 @@ function buildRound(spec){
 function show(s){["homeScreen","modeScreen","learnScreen","typeScreen","gameScreen","resultScreen"].forEach(x=>el(x).classList.add("hidden"));el(s).classList.remove("hidden");}
 function updateScore(){el("scoreNum").textContent=stars;}
 function goHome(){stopAuto();history=["home"];el("titleMini").textContent="급수 고르기";show("homeScreen");}
-function pickLevel(lv){curLevel=lv;history.push("mode");el("modeLvlTag").textContent=lv;el("titleMini").textContent=lv+" 도전";show("modeScreen");}
+function pickLevel(lv){curLevel=lv;history.push("mode");el("modeLvlTag").textContent=lv;el("mockDesc").textContent=`진짜 시험처럼 ${mockCount(lv)}문제 · 합격 도장 받기`;el("titleMini").textContent=lv+" 도전";show("modeScreen");}
 function openTypes(){history.push("type");el("typeLvlTag").textContent=curLevel;el("titleMini").textContent=curLevel+" 유형 연습";show("typeScreen");}
 function goBack(){stopAuto();history.pop();const p=history[history.length-1]||"home";
   if(p==="mode"){el("titleMini").textContent=curLevel+" 도전";show("modeScreen");}
@@ -462,9 +618,7 @@ function learnNext(){
 
 function startMock(){
   curMode="mock";history.push("game");correctCnt=0;idx=0;
-  const hasPic=poolChars(curLevel).some(x=>x.emoji);
-  const spec=["pic","pic","char2hun","char2hun","char2hun","char2hun","hun2char","hun2char","hun2char","hun2char","hun2char",
-    "word2read","word2read","word2read","read2word","read2word","read2word","sentence","sentence","sentence"];
+  const spec=Object.entries(mockSpec(curLevel)).flatMap(([t,n])=>Array(n).fill(t));
   queue=buildRound(spec);el("titleMini").textContent=curLevel+" 모의고사";show("gameScreen");render();
 }
 function startType(t){
